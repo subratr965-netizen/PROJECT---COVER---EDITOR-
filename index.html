@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GMU Assignment Cover Page Studio — Developed by Subrat Kumar Ratha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- html2pdf Library for Direct A4 PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="mode-windows">
+
+  <!-- =========================================================
+       1. STARTUP MODE SELECTION POPUP MODAL
+  ========================================================== -->
+  <div id="modeModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-badge">GANGADHAR MEHER UNIVERSITY</div>
+      <h2>Choose Your Workspace</h2>
+      <p>Select an interface optimized for your screen for the best cover page experience.</p>
+
+      <div class="mode-options">
+        <button type="button" class="mode-btn" onclick="selectWorkspaceMode('mobile')">
+          <div class="mode-icon">📱</div>
+          <div class="mode-info">
+            <h3>Mobile View</h3>
+            <span>Compact app-style interface with easy Edit / Preview tabs & bottom action bar</span>
+          </div>
+          <span class="mode-arrow">→</span>
+        </button>
+
+        <button type="button" class="mode-btn" onclick="selectWorkspaceMode('windows')">
+          <div class="mode-icon">💻</div>
+          <div class="mode-info">
+            <h3>Windows / Desktop View</h3>
+            <span>Pro dual-pane split studio with live side-by-side A4 sheet preview</span>
+          </div>
+          <span class="mode-arrow">→</span>
+        </button>
+      </div>
+
+      <div class="modal-dev-credit">Developed by <strong>Subrat Kumar Ratha</strong></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. TOP NAVIGATION BAR
+  ========================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>GMU Cover Studio</h1>
+        <small>Developed by Subrat Kumar Ratha</small>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn-switch" onclick="openModeModal()" title="Switch Interface">
+        <span id="currentModeLabel">💻 Windows View</span>
+      </button>
+      <button type="button" class="btn-download" id="topDownloadBtn" onclick="downloadA4PDF()">
+        ⬇ Download A4 PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       3. MOBILE TAB BAR (Visible only in Mobile View)
+  ========================================================== -->
+  <nav class="mobile-tabs" id="mobileTabs">
+    <button type="button" class="tab-btn active" id="tabEditBtn" onclick="switchMobileTab('edit')">
+      ✏️ Edit Details
+    </button>
+    <button type="button" class="tab-btn" id="tabPreviewBtn" onclick="switchMobileTab('preview')">
+      📄 Live A4 Preview
+    </button>
+  </nav>
+
+  <!-- =========================================================
+       4. MAIN WORKSPACE (EDITOR + LIVE A4 SHEET)
+  ========================================================== -->
+  <main class="workspace">
+    
+    <!-- LEFT / EDITOR PANEL -->
+    <aside class="editor-panel active-pane" id="editorPane">
+      
+      <!-- Logo & Size Control Section -->
+      <section class="control-group">
+        <div class="group-header">
+          <h3>🏛️ University Logo Controls</h3>
+          <button type="button" class="btn-mini" onclick="resetDefaultLogo()">Reset Default</button>
+        </div>
+
+        <div class="logo-control-box">
+          <label class="upload-label" for="logoUploadInput">
+            <span>📁 Upload Custom Logo (PNG/JPG)</span>
+            <input type="file" id="logoUploadInput" accept="image/*" />
+          </label>
+
+          <div class="slider-row">
+            <div class="slider-meta">
+              <label for="logoSizeRange">Logo Size (Zoom)</label>
+              <span id="logoSizeValue">115 px</span>
+            </div>
+            <input type="range" id="logoSizeRange" min="60" max="180" value="115" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Box Color & Outline Customizer -->
+      <section class="control-group">
+        <div class="group-header">
+          <h3>🎨 Box Color & Outline Theme</h3>
+        </div>
+
+        <div class="theme-presets">
+          <button type="button" class="preset-chip active" onclick="applyPreset('#0c2340', '#c59b27', '#f7f5ee', this)">GMU Navy & Gold</button>
+          <button type="button" class="preset-chip" onclick="applyPreset('#1b4332', '#b08d57', '#f4f8f5', this)">Emerald Classic</button>
+          <button type="button" class="preset-chip" onclick="applyPreset('#4a0e17', '#c59b27', '#fbf7f4', this)">Royal Maroon</button>
+          <button type="button" class="preset-chip" onclick="applyPreset('#1e293b', '#475569', '#f8fafc', this)">Slate Minimal</button>
+        </div>
+
+        <div class="color-pickers-grid">
+          <div class="color-item">
+            <label for="primaryColorInput">Header & Border</label>
+            <input type="color" id="primaryColorInput" value="#0c2340" />
+          </div>
+          <div class="color-item">
+            <label for="accentColorInput">Gold Outline</label>
+            <input type="color" id="accentColorInput" value="#c59b27" />
+          </div>
+          <div class="color-item">
+            <label for="boxBgColorInput">Box Fill Color</label>
+            <input type="color" id="boxBgColorInput" value="#f7f5ee" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Academic Paper & Topic Details -->
+      <section class="control-group">
+        <div class="group-header">
+          <h3>📚 Course & Assignment Details</h3>
+        </div>
+
+        <div class="form-field">
+          <label for="inputSchool">School / Department</label>
+          <input type="text" id="inputSchool" value="SCHOOL OF ECONOMICS" />
+        </div>
+
+        <div class="form-field">
+          <label for="inputPaper">Paper Code & Title (Inside Navy Box)</label>
+          <input type="text" id="inputPaper" value="PAPER – XIII (MAJOR)  |  MONEY AND BANKING" />
+        </div>
+
+        <div class="form-field">
+          <label for="inputTopic">Assignment Topic (Main Title)</label>
+          <textarea id="inputTopic" rows="3">“Financial Markets and Financial Institutions: Structure, Functions and Regulatory Framework”</textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="inputSubtopic">Sub-topic / Coverage Note</label>
+          <input type="text" id="inputSubtopic" value="(Covering Money & Capital Markets, Primary & Secondary Markets, Stock Exchanges & SEBI)" />
+        </div>
+      </section>
+
+      <!-- Student Details (Submitted By) -->
+      <section class="control-group">
+        <div class="group-header">
+          <h3>🎓 Submitted By (Student)</h3>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="inputStudentName">Student Name</label>
+            <input type="text" id="inputStudentName" value="Subrat Kumar Ratha" />
+          </div>
+          <div class="form-field">
+            <label for="inputRollNo">University Roll No.</label>
+            <input type="text" id="inputRollNo" value="UBA24ECO-035" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="inputProgramme">Programme</label>
+          <input type="text" id="inputProgramme" value="B.A. (Hons.) in Economics" />
+        </div>
+
+        <div class="form-field">
+          <label for="inputSemester">Semester & Batch</label>
+          <input type="text" id="inputSemester" value="UG 5th Semester (2024–2027)" />
+        </div>
+      </section>
+
+      <!-- Faculty Details (Submitted To) -->
+      <section class="control-group">
+        <div class="group-header">
+          <h3>👨‍🏫 Submitted To (Faculty)</h3>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="inputFacultyName">Faculty Name</label>
+            <input type="text" id="inputFacultyName" value="Mr. Ananda Meher" />
+          </div>
+          <div class="form-field">
+            <label for="inputDesignation">Designation</label>
+            <input type="text" id="inputDesignation" value="Assistant Professor" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="inputDepartment">Department</label>
+          <input type="text" id="inputDepartment" value="School of Economics" />
+        </div>
+
+        <div class="form-field">
+          <label for="inputUniversitySub">Institution Line</label>
+          <input type="text" id="inputUniversitySub" value="Gangadhar Meher University, Sambalpur" />
+        </div>
+
+        <div class="form-field">
+          <label for="inputSession">Academic Session</label>
+          <input type="text" id="inputSession" value="2026 – 2027" />
+        </div>
+      </section>
+
+      <div class="dev-footer-badge">
+        Developed by <strong>Subrat Kumar Ratha</strong> • GMU Sambalpur
+      </div>
+
+    </aside>
+
+    <!-- RIGHT / LIVE A4 PREVIEW PANEL -->
+    <section class="preview-panel" id="previewPane">
+      <div class="preview-toolbar">
+        <span>Standard A4 Sheet (210mm × 297mm)</span>
+        <button type="button" class="btn-print-quick" onclick="printA4Sheet()">🖨️ Print A4</button>
+      </div>
+
+      <div class="a4-scroll-wrapper" id="a4ScrollWrapper">
+        <!-- ACTUAL A4 PAGE ELEMENT EXPORTED TO PDF & PRINT -->
+        <div id="a4CoverSheet" class="a4-page">
+          <div class="a4-outer-border">
+            
+            <!-- CONSTANT HEADER -->
+            <header class="sheet-header">
+              <h1 class="uni-title">GANGADHAR MEHER UNIVERSITY</h1>
+              <p class="uni-subtitle">AMRUTA VIHAR, SAMBALPUR, ODISHA</p>
+              
+              <!-- Constant Decorative Divider -->
+              <div class="gold-divider">
+                <span class="line"></span>
+                <span class="diamond">✦</span>
+                <span class="line"></span>
+                <span class="diamond">✦</span>
+                <span class="line"></span>
+              </div>
+            </header>
+
+            <!-- CENTERED LOGO (Default: GM Logo.png) -->
+            <div class="logo-wrapper">
+              <img 
+                id="sheetLogoImg" 
+                src="GM Logo.png" 
+                alt="Gangadhar Meher University Logo" 
+                onerror="handleLogoFallback(this)"
+              />
+            </div>
+
+            <!-- VARIABLE SCHOOL / DEPARTMENT -->
+            <h2 class="school-heading" id="outSchool">SCHOOL OF ECONOMICS</h2>
+
+            <!-- ACADEMIC ASSIGNMENT BANNER (Heading Constant, Sub-line Variable) -->
+            <div class="academic-banner">
+              <div class="banner-constant">ACADEMIC ASSIGNMENT</div>
+              <div class="banner-variable" id="outPaper">PAPER – XIII (MAJOR)  |  MONEY AND BANKING</div>
+            </div>
+
+            <!-- ASSIGNMENT TOPIC BOX (Heading Constant, Topic Variable) -->
+            <div class="topic-box">
+              <div class="topic-label">✦   ASSIGNMENT TOPIC   ✦</div>
+              <div class="topic-main" id="outTopic">
+                “Financial Markets and Financial Institutions: Structure, Functions and Regulatory Framework”
+              </div>
+              <div class="topic-sub" id="outSubtopic">
+                (Covering Money & Capital Markets, Primary & Secondary Markets, Stock Exchanges & SEBI)
+              </div>
+            </div>
+
+            <!-- SUBMITTED BY / SUBMITTED TO TABLE (Labels Constant, Values Variable) -->
+            <div class="submission-table">
+              <div class="sub-header-row">
+                <div class="sub-col-head">SUBMITTED BY</div>
+                <div class="sub-col-head border-left">SUBMITTED TO</div>
+              </div>
+              <div class="sub-body-row">
+                <!-- Left Column -->
+                <div class="sub-col-body">
+                  <p><span class="field-const">Name:</span> <strong class="field-var" id="outStudentName">Subrat Kumar Ratha</strong></p>
+                  <p><span class="field-const">University Roll No.:</span> <strong class="field-var" id="outRollNo">UBA24ECO-035</strong></p>
+                  <p><span class="field-const">Programme:</span> <span class="field-var-regular" id="outProgramme">B.A. (Hons.) in Economics</span></p>
+                  <p class="indent-line"><span class="field-var-regular" id="outSemester">UG 5th Semester (2024–2027)</span></p>
+                </div>
+
+                <!-- Right Column -->
+                <div class="sub-col-body border-left">
+                  <p><span class="field-const">Faculty Name:</span> <strong class="field-var" id="outFacultyName">Mr. Ananda Meher</strong></p>
+                  <p><span class="field-const">Designation:</span> <strong class="field-var" id="outDesignation">Assistant Professor</strong></p>
+                  <p><span class="field-const">Department:</span> <span class="field-var-regular" id="outDepartment">School of Economics</span></p>
+                  <p class="indent-line"><span class="field-var-regular" id="outUniversitySub">Gangadhar Meher University, Sambalpur</span></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- FOOTER SESSION -->
+            <footer class="sheet-footer">
+              <span class="footer-diamond">✦</span>
+              <span class="footer-line"></span>
+              <span class="footer-text">ACADEMIC SESSION: <span id="outSession">2026 – 2027</span></span>
+              <span class="footer-line"></span>
+              <span class="footer-diamond">✦</span>
+            </footer>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       5. MOBILE BOTTOM FLOATING BAR (Visible only in Mobile View)
+  ========================================================== -->
+  <div class="mobile-bottom-bar">
+    <button type="button" class="btn-mob-preview" onclick="toggleMobileQuickView()">
+      👁️ Switch Edit / Preview
+    </button>
+    <button type="button" class="btn-mob-pdf" id="mobDownloadBtn" onclick="downloadA4PDF()">
+      ⬇ Save A4 PDF
+    </button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
