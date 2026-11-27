@@ -1,5 +1,5 @@
 // =========================================================
-// 1. WORKSPACE MODE POPUP (MOBILE VS WINDOWS VIEW)
+// 1. WORKSPACE MODE POPUP & STEP-BY-STEP MOBILE BACK SYSTEM
 // =========================================================
 const modeModal = document.getElementById('modeModal');
 const currentModeLabel = document.getElementById('currentModeLabel');
@@ -9,27 +9,42 @@ const tabEditBtn = document.getElementById('tabEditBtn');
 const tabPreviewBtn = document.getElementById('tabPreviewBtn');
 
 let activeMobileTab = 'edit';
+let currentMode = 'windows';
 
-function selectWorkspaceMode(mode) {
+// Step 0: Set initial history state when page opens (Modal screen)
+window.addEventListener('DOMContentLoaded', () => {
+  history.replaceState({ step: 'modal' }, '', '#select-mode');
+});
+
+function selectWorkspaceMode(mode, fromPopState = false) {
+  currentMode = mode;
   document.body.classList.remove('mode-mobile', 'mode-windows');
   document.body.classList.add(`mode-${mode}`);
 
   if (mode === 'mobile') {
     currentModeLabel.textContent = '📱 Mobile View';
-    switchMobileTab('edit');
+    switchMobileTab('edit', true); // Open edit tab without duplicate history entry
   } else {
     currentModeLabel.textContent = '💻 Windows View';
   }
 
   modeModal.classList.add('hidden');
   autoScalePreviewForMobile();
+
+  // Step 1: Push workspace entry so mobile back button returns to popup
+  if (!fromPopState) {
+    history.pushState({ step: 'workspace', mode: mode, tab: 'edit' }, '', `#${mode}-edit`);
+  }
 }
 
-function openModeModal() {
+function openModeModal(fromPopState = false) {
   modeModal.classList.remove('hidden');
+  if (!fromPopState) {
+    history.pushState({ step: 'modal' }, '', '#select-mode');
+  }
 }
 
-function switchMobileTab(tab) {
+function switchMobileTab(tab, skipHistory = false) {
   activeMobileTab = tab;
   if (tab === 'edit') {
     editorPane.classList.add('active-pane');
@@ -42,12 +57,52 @@ function switchMobileTab(tab) {
     tabPreviewBtn.classList.add('active');
     tabEditBtn.classList.remove('active');
     autoScalePreviewForMobile();
+
+    // Step 2: Push preview entry so mobile back button returns to Edit tab first
+    if (!skipHistory && currentMode === 'mobile') {
+      history.pushState({ step: 'workspace', mode: 'mobile', tab: 'preview' }, '', '#mobile-preview');
+    }
   }
 }
 
 function toggleMobileQuickView() {
-  switchMobileTab(activeMobileTab === 'edit' ? 'preview' : 'edit');
+  if (activeMobileTab === 'edit') {
+    switchMobileTab('preview');
+  } else {
+    if (history.state && history.state.tab === 'preview') {
+      history.back();
+    } else {
+      switchMobileTab('edit');
+    }
+  }
 }
+
+// Listen to Mobile Back Button / Gesture Back step-by-step
+window.addEventListener('popstate', (event) => {
+  const state = event.state;
+
+  // Back to Step 0: Show Mode Selection Popup
+  if (!state || state.step === 'modal') {
+    modeModal.classList.remove('hidden');
+    return;
+  }
+
+  // Back to Step 1 / Step 2: Restore Workspace Mode & Active Tab
+  if (state.step === 'workspace') {
+    modeModal.classList.add('hidden');
+    document.body.classList.remove('mode-mobile', 'mode-windows');
+    document.body.classList.add(`mode-${state.mode}`);
+    currentMode = state.mode;
+
+    if (state.mode === 'mobile') {
+      currentModeLabel.textContent = '📱 Mobile View';
+      switchMobileTab(state.tab || 'edit', true);
+    } else {
+      currentModeLabel.textContent = '💻 Windows View';
+    }
+    autoScalePreviewForMobile();
+  }
+});
 
 // =========================================================
 // 2. DEFAULT LOGO ('GM Logo.png'), UPLOAD & SIZE SLIDER
